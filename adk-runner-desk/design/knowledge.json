@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "goal": "Diagnose incoming Agent invocations and configure ADK-Go runtime stations—RequestProcessor ordering, compaction strategy, callback short-circuiting, HITL confirmation routing, multi-agent isolation, and StateDelta prefix scoping—to preserve accuracy, cache hits, and budget.",
+  "player": "Go engineers and AI application developers learning Agent runtime principles, google/adk-go v2 source internals, and senior backend/Agent interview questions.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "sourceId": "adk-go-v2",
+      "section": "internal/llminternal/base_flow.go:92-116",
+      "statement": "CompactionRequestProcessor must execute before ContentsRequestProcessor so generated summaries enter the current turn prompt, while ContextCacheRequestProcessor sits after ContentsRequestProcessor so prefix stability determines cache hits.",
+      "boundary": "exact",
+      "boundaryNote": "Models the exact DefaultRequestProcessors ordering in base_flow.go for LLMAgent single flow; audio live reconnect processors are outside Slice 1.",
+      "misconception": "Putting Compaction after Contents still shrinks the active model prompt, or mutating instruction/content prefixes before ContextCache preserves KV cache reuse.",
+      "misconceptionSource": "hypothesised",
+      "mechanic": "Station 1 (Processor Bench): placing Compaction after Contents fails to shrink the outgoing token bar for the current turn, causing context overflow on long-history tickets; enabling unstable prefix mutations drops Cache Hit % to 0.",
+      "verification": "Replay the same long-history ticket seed with Compaction before vs after Contents; verify current-turn prompt tokens and cache hit rate diverge deterministically.",
+      "dependsOn": [],
+      "asOf": "2026-12-08"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "sourceId": "adk-go-v2",
+      "section": "session/compaction/compaction.go:71-94,144-263; runner/runner.go:73-88",
+      "statement": "Sliding-window compaction (CompactionInterval, OverlapSize) only reduces prompt size by a constant factor and never bounds growth; only tail-retention compaction (TokenThreshold, EventRetentionSize) bounds prompt growth, provided EventRetentionSize is smaller than events accumulated between windows.",
+      "boundary": "exact",
+      "boundaryNote": "Uses discrete turn/event units representing multi-turn sessions; custom external Summarizer implementations are simplified into deterministic token deltas.",
+      "misconception": "Enabling sliding-window compaction alone—or pairing it with an oversized EventRetentionSize—caps context length on long sessions.",
+      "misconceptionSource": "hypothesised",
+      "mechanic": "Station 1 (Processor Bench): on multi-turn long-thread waves, sliding-window mode shows linear token climb across turns, whereas tail-retention within retention bounds caps prompt tokens under ceiling.",
+      "verification": "Run a multi-turn ticket with sliding-window-only vs tail-retention mode under identical seed; verify bounded token ceiling only holds under tail-retention.",
+      "dependsOn": [
+        "K1"
+      ],
+      "asOf": "2026-12-08"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "sourceId": "adk-go-v2",
+      "section": "agent/agent.go:135-149; internal/llminternal/base_flow.go:60-70,1164-1175,1875-1887",
+      "statement": "BeforeModelCallback and BeforeToolCallback short-circuit the underlying call when returning either a non-nil result OR a non-nil error, whereas BeforeAgentCallback short-circuits agent execution ONLY when returning non-nil Content (returning an error alone surfaces the error and still allows the agent to run if iteration continues).",
+      "boundary": "exact",
+      "boundaryNote": "Models the documented Go callback contract across agent.go and base_flow.go when the caller continues reading the event iterator.",
+      "misconception": "Returning a bare error from BeforeAgentCallback aborts downstream model and tool execution identically to BeforeToolCallback.",
+      "misconceptionSource": "hypothesised",
+      "mechanic": "Station 3 (Callback & HITL Gate): guarding a risky request with BeforeAgent(error-only) flashes a warning yet still lets the dangerous tool fire and damage integrity; switching to BeforeAgent(Content) or BeforeTool(error) cleanly short-circuits.",
+      "verification": "Dispatch a risky-tool ticket with BeforeAgent(error-only) vs BeforeAgent(Content) / BeforeTool(error); verify only the latter two prevent downstream tool execution.",
+      "dependsOn": [],
+      "asOf": "2026-12-08"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "sourceId": "adk-go-v2",
+      "section": "tool/tool.go:32-33,213; internal/llminternal/request_confirmation_processor.go:176-265; tool/agenttool/agent_tool.go:227-260",
+      "statement": "Tools requiring human approval return tool.ErrConfirmationRequired and resume deterministically via RequestConfirmationRequestProcessor in request order, whereas a sub-agent invoked via AgentTool discards its ephemeral sub-session and fails if any long-running or confirmation call remains unresolved.",
+      "boundary": "exact",
+      "boundaryNote": "Models single-step park and resume for HITL approval tickets without simulating external async webhook delays.",
+      "misconception": "Delegating a sub-agent that triggers HITL confirmation tools works seamlessly whether invoked via AgentTool or TransferToAgent.",
+      "misconceptionSource": "hypothesised",
+      "mechanic": "Station 2 + 3: routing a sensitive-write ticket requiring ErrConfirmationRequired into AgentTool jams the sub-track with an unresumable pendingIDs error; routing via TransferToAgent parks cleanly in the HITL Hold Bay and resumes upon approval.",
+      "verification": "Send an HITL confirmation ticket through AgentTool vs TransferToAgent; verify AgentTool fails with unresolved confirmation while TransferToAgent completes after approval.",
+      "dependsOn": [],
+      "asOf": "2026-12-08"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "sourceId": "adk-go-v2",
+      "section": "internal/llminternal/agent_transfer.go:86-192; agent/workflowagents/parallelagent/agent.go:122-209; agent/workflowagents/loopagent/agent.go:82-120; internal/agent/runconfig/limits.go:26-71",
+      "statement": "ParallelAgent isolates peer sub-agent histories using hierarchical Branch strings (parent.child), while LoopAgent terminates early only when a sub-agent yields an event with Actions.Escalate=true (or hits MaxIterations), bounded globally by RunConfig.MaxLLMCalls (default 500, forwarded into AgentTool).",
+      "boundary": "exact",
+      "boundaryNote": "Uses compressed shift MaxLLMCalls budget (e.g., 12-24 calls per shift) instead of 500 so budget exhaustion is palpable within a 5-minute shift.",
+      "misconception": "Parallel sub-agents sharing an unbranched stream keep clean contexts automatically, or a LoopAgent exits on its own as soon as an agent outputs final-looking prose without setting Escalate.",
+      "misconceptionSource": "hypothesised",
+      "mechanic": "Station 2 (Agent Router): parallel fan-out without Branch isolation triggers cross-talk integrity loss; LoopAgent without Escalate spins endlessly until exhausting MaxLLMCalls budget.",
+      "verification": "Dispatch parallel and loop tickets with and without Branch/Escalate enabled; verify peer contamination and MaxLLMCalls exhaustion trigger deterministically.",
+      "dependsOn": [],
+      "asOf": "2026-12-08"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "sourceId": "adk-go-v2",
+      "section": "session/session.go:104-120,347-382,547-558; runner/runner.go:1391",
+      "statement": "State mutations are emitted on Event.Actions.StateDelta and persisted by SessionService, scoped by key prefixes: unprefixed (session-local), temp: (discarded after invocation), user: (persisted across user sessions), and app: (shared across the app).",
+      "boundary": "exact",
+      "boundaryNote": "Models the four ADK state key scopes across sequential invocations and cross-session carry-over within a shift.",
+      "misconception": "Scratch tool payloads stored without temp: stay harmlessly ephemeral, or user preferences saved without user: survive when a new session begins.",
+      "misconceptionSource": "hypothesised",
+      "mechanic": "Station 4 (Session Commit): writing scratch trace payloads without temp: bloats persisted session state across subsequent tickets; saving user preference without user: fails cross-session recall check.",
+      "verification": "Commit scratch and preference tickets under mismatched vs matching prefixes; verify session bloat and cross-session recall outcomes differ deterministically.",
+      "dependsOn": [],
+      "asOf": "2026-12-08"
+    }
+  ]
+}

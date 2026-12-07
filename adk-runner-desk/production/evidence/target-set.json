@@ -1,0 +1,14 @@
+[
+  {
+    "width": 1280,
+    "height": 800,
+    "locale": "zh-CN",
+    "path": "production/evidence/target-desktop-zh-CN.png"
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "locale": "en",
+    "path": "production/evidence/target-desktop-en.png"
+  }
+]

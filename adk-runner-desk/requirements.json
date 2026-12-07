@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "https://github.com/HKUDS/Game-Anything  想学 agent 原理和面试，学习 adk-go的源码\n\n[clarify reply]\nA1: (Recommended) Runner 调度值班室（room-management / production-chain）：接管 adk-go 运行时工位，排布 RequestProcessor 顺序、路由多 Agent、在 Callback/HITL 闸口拦截风险并控制 Token/Cache/MaxLLMCalls\nA2: (Recommended) 核心运行时闭环（首版最全面试主线）：Runner + iter.Seq2 流、14 段 RequestProcessor（Compaction/Contents/ContextCache 顺序）、Callback 短路语义、Tool 与 HITL 确认、StateDelta/Branch 隔离、Transfer vs AgentTool vs WorkflowAgents\nA3: (Recommended) 扁平工程矢量（flat-vector）：信息层次最清晰，适合管线、事件流与状态面板\nA4: (Recommended) 克隆 Game-Anything 到 ~/workspaces/github/Game-Anything，游戏项目建在独立目录 ~/workspaces/github/adk-go-game（保持 adk-go-learning 纯 Go 代码整洁）\nA5: (Recommended) 完整 Game-Anything 流程（克隆安装 harness → 冻结契约 → 风格稿 Checkpoint → Greybox → 完整可玩 Slice + ga verify），开启 claims.knowledge: true 与 claims.agents: true\n\n[options chosen]\nA1: Runner 调度值班室（room-management / production-chain）\nA2: 核心运行时闭环（Runner + iter.Seq2 流、RequestProcessor 顺序、Callback 短路语义、Tool 与 HITL 确认、StateDelta/Branch 隔离、Transfer vs AgentTool vs WorkflowAgents）\nA3: 扁平工程矢量（flat-vector）\nA4: 独立目录 ~/workspaces/github/adk-go-game\nA5: 完整 Game-Anything 流程，开启 claims.knowledge: true 与 claims.agents: true\n\n[round 01]\n怎么感觉界面挺丑的，他这个项目有好看的风格吗，可以结合图片生成模型吗\nA1: 霓虹夜城 2.5D 运行时机房（对标 circuits）：深靛蓝夜色机房 + 青/粉/琥珀发光光纤轨道 + 4 座立体机台与有表情的工程师/Agent 角色，极具科技与游戏感\nA2: 全程启用 gen 生图线：先生成真正游戏级的新版中英风格样图，确认后在正式游戏里也用生图模型产出场景底图 + 4 座工位机台与角色透明精灵图\n\n[round 01b]\n内置生图模型 503 无算力 -> 选择：改用高精度代码绘制的「霓虹夜城 2.5D/3D 立体机房」（参考官方 objection 的 Three.js 卡通低模 3D 或 Canvas 霓虹光影场景）：满屏立体机台、动画角色与发光光纤，彻底去掉卡片后台感，并预留 gen 贴图槽位后续可随时替换",
+  "learningClaim": "Players learn to diagnose Agent runtime bottlenecks and apply google/adk-go v2 mechanisms (RequestProcessor ordering, compaction bounds, callback short-circuiting, HITL confirmation routing, multi-agent Branch/Escalate isolation, and StateDelta prefix scoping) under live operational budgets.",
+  "ruleSources": [
+    {
+      "id": "adk-go-v2",
+      "publisher": "Google LLC (local checkout google/adk-go v2)",
+      "url": "https://github.com/google/adk-go/tree/b7491dac",
+      "version": "v2@b7491dac",
+      "summary": "Core Go runtime source for Runner, LLMAgent DefaultRequestProcessors, Compaction, Callbacks, Tool Confirmation, WorkflowAgents, and Session StateDelta/Branch.",
+      "scope": "public"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "Runner 调度值班室",
+      "text": "Core gameplay casts the player as the ADK Runner Dispatcher operating 4 connected runtime stations (Processor Bench, Agent Router, Callback/HITL Gate, Session Commit) over incoming Invocation tickets.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "核心运行时闭环",
+      "text": "Slice 1 models the full core runtime loop: Runner iter.Seq2 events, RequestProcessor order, Compaction vs Tail Retention, Callback short-circuit asymmetry, HITL ErrConfirmationRequired vs AgentTool, Branch/Escalate/MaxLLMCalls, and StateDelta prefixes.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "quote": "霓虹夜城 2.5D/3D 立体机房",
+      "text": "Visual presentation uses a full-bleed Three.js 3D toon-shaded Neon Night Runtime Hall diorama (#101c44 navy, #3ff0ff cyan, #ff4fa3 pink, #ffb84d amber, #ff5a3c coral) with ink outlines, glowing 3D fiber conduits, stylized 3D dispatcher character, >= 75% unobstructed 3D world, diegetic screen-space pins anchored to 3D machines, and a reserved game/assets/gen/ slot for future generated art.",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "想学 agent 原理和面试，学习 adk-go的源码",
+      "text": "All game outcomes enforce real adk-go source mechanics without passive quiz screens, while a post-shift debrief card surfaces exact file:line references and senior Agent/Go interview follow-ups for triggered rules.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "user",
+      "quote": "开启 claims.knowledge: true 与 claims.agents: true",
+      "text": "Package enables both knowledge fidelity (K1-K6 sourced rules) and deterministic headless agent support (window.__GA__ and window.__GA_AGENTS__) with train and held-out seed splits.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "domain",
+      "text": "Rules K1 through K6 in design/knowledge.json directly determine Context Token load, Context Cache hit rate, LLM call consumption, tool execution safety, peer branch isolation, and session persistence.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R7",
+      "source": "genre",
+      "assumed": true,
+      "text": "A single shift completes within 5 to 8 minutes (6 to 8 distinct request packets across escalating waves) with immediate visual/numeric feedback and instant same-seed retry.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R8",
+      "source": "harness",
+      "assumed": true,
+      "text": "Game ships complete zh-CN (default) and en locales with ?lang= switching and clean 1280x800 desktop layout without clipped or overlapping text.",
+      "check": {
+        "kind": "visual"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "adk-runner-desk",
+  "title": "ADK Runner 值班室",
+  "subtitle": "调度 adk-go 运行时工位，吃透 Agent 原理与高频面试考点",
+  "version": "0.1.0",
+  "domain": "Google ADK-Go v2 Runtime Architecture and Agent Execution Loop",
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "knowledgeGoal": "Dispatch incoming Agent invocations across ADK-Go runtime stations by applying RequestProcessor ordering, compaction bounds, callback short-circuiting, HITL confirmation handling, multi-agent isolation, and event-sourced StateDelta scoping.",
+  "platforms": [
+    "desktop"
+  ],
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN"
+  },
+  "art": {
+    "line": "code"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "low-poly",
+    "stylisation": "Toon-shaded 3D low-poly neon night diorama built from code primitives with crisp navy ink outlines, three-step toon ramps, glowing emissive fiber-optic conduits, and soft cast shadows in a deep-indigo server hall (with a reserved game/assets/gen/ slot for optional AI textures/portraits).",
+    "palette": [
+      "#101c44",
+      "#1a2858",
+      "#f2f6ff",
+      "#3ff0ff",
+      "#0b1433",
+      "#ff5a3c",
+      "#ffb84d",
+      "#ff4fa3",
+      "#1e3168",
+      "#24346e"
+    ],
+    "camera": "Elevated front-three-quarter perspective over the stepped neon night ADK-Go runtime diorama; glowing 3D fiber tubes link four illuminated machines and the dispatcher's intake console.",
+    "conceit": "Neon night 3D runtime diorama"
+  }
+}

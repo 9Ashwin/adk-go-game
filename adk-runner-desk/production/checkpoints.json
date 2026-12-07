@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "game": "adk-runner-desk",
+  "decisions": [
+    {
+      "stage": "target",
+      "source": "production/evidence/target-set.json",
+      "revision": "a4a78452befc0c9fb1a9384f62c6a6a9d8349b64750a8d3b901f04bc711cb257",
+      "verdict": "revise",
+      "note": "怎么感觉界面挺丑的，他这个项目有好看的风格吗，可以结合图片生成模型吗 -> 切换为霓虹夜城 2.5D 运行时机房（对标 circuits）并全程启用 gen 生图线",
+      "at": "2026-12-07T16:32:58.959Z",
+      "views": [
+        {
+          "locale": "zh-CN",
+          "width": 1280,
+          "height": 800,
+          "path": "production/evidence/target-desktop-zh-CN.png",
+          "name": "target-1280x800-zh-CN.png",
+          "sha256": "a01e12e964c1281f3076e1a947dfa478538a81f737ff9fb3b9cdbec32008454f"
+        },
+        {
+          "locale": "en",
+          "width": 1280,
+          "height": 800,
+          "path": "production/evidence/target-desktop-en.png",
+          "name": "target-1280x800-en.png",
+          "sha256": "5a7e5489e73928abed04f180c74f1742c905866ae8d17ffe2adeabedb174fed7"
+        }
+      ]
+    }
+  ]
+}

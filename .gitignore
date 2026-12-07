@@ -1,0 +1,22 @@
+# Local Game-Anything harness workspace install & temp artifacts
+node_modules/
+.ga-tmp/
+package.json
+package-lock.json
+.agents/
+.claude/
+.codebuddy/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# Local host capability snapshot & lockfiles
+adk-runner-desk/production/team.json
+adk-runner-desk/production/*.lock
+adk-runner-desk/qa/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+*.log
